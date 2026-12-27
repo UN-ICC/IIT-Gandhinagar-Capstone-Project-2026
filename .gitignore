@@ -1,0 +1,309 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# PyInstaller
+#   Usually these files are written by a python script from a template
+#   before PyInstaller builds the exe, so as to inject date/other infos into it.
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py.cover
+.hypothesis/
+.pytest_cache/
+cover/
+
+# Translations
+*.mo
+*.pot
+
+# Django stuff:
+*.log
+local_settings.py
+db.sqlite3
+db.sqlite3-journal
+
+# Flask stuff:
+instance/
+.webassets-cache
+
+# Scrapy stuff:
+.scrapy
+
+# Sphinx documentation
+docs/_build/
+
+# PyBuilder
+.pybuilder/
+target/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# IPython
+profile_default/
+ipython_config.py
+
+# pyenv
+#   For a library or package, you might want to ignore these files since the code is
+#   intended to run in multiple environments; otherwise, check them in:
+# .python-version
+
+# pipenv
+#   According to pypa/pipenv#598, it is recommended to include Pipfile.lock in version control.
+#   However, in case of collaboration, if having platform-specific dependencies or dependencies
+#   having no cross-platform support, pipenv may install dependencies that don't work, or not
+#   install all needed dependencies.
+# Pipfile.lock
+
+# UV
+#   Similar to Pipfile.lock, it is generally recommended to include uv.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+# uv.lock
+
+# poetry
+#   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
+#   This is especially recommended for binary packages to ensure reproducibility, and is more
+#   commonly ignored for libraries.
+#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+# poetry.lock
+# poetry.toml
+
+# pdm
+#   Similar to Pipfile.lock, it is generally recommended to include pdm.lock in version control.
+#   pdm recommends including project-wide configuration in pdm.toml, but excluding .pdm-python.
+#   https://pdm-project.org/en/latest/usage/project/#working-with-version-control
+# pdm.lock
+# pdm.toml
+.pdm-python
+.pdm-build/
+
+# pixi
+#   Similar to Pipfile.lock, it is generally recommended to include pixi.lock in version control.
+# pixi.lock
+#   Pixi creates a virtual environment in the .pixi directory, just like venv module creates one
+#   in the .venv directory. It is recommended not to include this directory in version control.
+.pixi
+
+# PEP 582; used by e.g. github.com/David-OConnor/pyflow and github.com/pdm-project/pdm
+__pypackages__/
+
+# Celery stuff
+celerybeat-schedule
+celerybeat.pid
+
+# Redis
+*.rdb
+*.aof
+*.pid
+
+# RabbitMQ
+mnesia/
+rabbitmq/
+rabbitmq-data/
+
+# ActiveMQ
+activemq-data/
+
+# SageMath parsed files
+*.sage.py
+
+# Environments
+.env
+.envrc
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Spyder project settings
+.spyderproject
+.spyproject
+
+# Rope project settings
+.ropeproject
+
+# mkdocs documentation
+/site
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Pyre type checker
+.pyre/
+
+# pytype static type analyzer
+.pytype/
+
+# Cython debug symbols
+cython_debug/
+
+# PyCharm
+#   JetBrains specific template is maintained in a separate JetBrains.gitignore that can
+#   be found at https://github.com/github/gitignore/blob/main/Global/JetBrains.gitignore
+#   and can be added to the global gitignore or merged into this file.  For a more nuclear
+#   option (not recommended) you can uncomment the following to ignore the entire idea folder.
+# .idea/
+
+# Abstra
+#   Abstra is an AI-powered process automation framework.
+#   Ignore directories containing user credentials, local state, and settings.
+#   Learn more at https://abstra.io/docs
+.abstra/
+
+# Visual Studio Code
+#   Visual Studio Code specific template is maintained in a separate VisualStudioCode.gitignore 
+#   that can be found at https://github.com/github/gitignore/blob/main/Global/VisualStudioCode.gitignore
+#   and can be added to the global gitignore or merged into this file. However, if you prefer, 
+#   you could uncomment the following to ignore the entire vscode folder
+# .vscode/
+# Temporary file for partial code execution
+tempCodeRunnerFile.py
+
+# Ruff stuff:
+.ruff_cache/
+
+# PyPI configuration file
+.pypirc
+
+# Marimo
+marimo/_static/
+marimo/_lsp/
+__marimo__/
+
+# Streamlit
+.streamlit/secrets.toml
+
+
+#temp
+.pytest_cache/
+progress/
+implimentation.md 
+AGENTS.md
+GEMINI.md
+plan.html 
+UNICC_IITGN_AI_Cybersecurity_Capstone_Workplan (1).docx
+
+# ---------------------------------------------------------------------------
+# Knowledge Foundation: Data Pulled from Team 1 / Live Feeds
+# ---------------------------------------------------------------------------
+**/nvd_cve_data/
+**/cvelistV5-live/
+**/*cisa_kev-*.csv
+**/*epss_scores-*.csv
+knowledge_foundation/nvd_cve_data/
+knowledge_foundation/cvelistV5-live/
+knowledge_foundation/cisa_kev-*.csv
+knowledge_foundation/epss_scores-*.csv
+knowledge_foundation/feeds/nvd_cve_data/
+knowledge_foundation/feeds/cvelistV5-live/
+knowledge_foundation/feeds/cisa_kev-*.csv
+knowledge_foundation/feeds/epss_scores-*.csv
+.*.tmp
+*.tmp
+*.json.gz
+*.csv.gz
+
+# ---------------------------------------------------------------------------
+# Local Runtime Databases & Storage
+# ---------------------------------------------------------------------------
+data/qdrant_storage/
+data/sqlite/
+*.sqlite
+*.db
+
+# Network sensor (Task 5.0): downloaded dataset, trained models and reports - never committed
+data/network_sensor/
+
+# B1 source collectors: downloaded upstream data, never committed
+data/sources/
+
+# B2 benchmark collection: built data, never committed
+data/benchmark/
+# B2 builder code lives in benchmarks_v2/build/ (re-included despite the generic build/ rule)
+!benchmarks_v2/build/
+!benchmarks_v2/build/**
+benchmarks_v2/build/**/__pycache__/
+benchmarks_v2/build/**/*.pyc
+
+# C1 document store builds: built data, never committed
+data/store/
+
+# C9 ATT&CK builds: built data, never committed
+data/attack/
+# C2 lexical index builds and the read-only copy of v1 files used for the v1 comparison: never committed
+data/lexical/
+data/v1_server/
+# C2 run files are large (13 MB per variant); reports carry their sha256
+results/lexical/runs/*.jsonl
+data/dense/
+data/models/
+results/dense/runs/*.jsonl
+
+# ATT&CK technique-ranking builds (copied from the server)
+data/techniques/
+# The retrieval data bundle for Docker (about 8 GB; see docs/DOCKER_SETUP.md)
+retrieval-data/
+retrieval-data.tar
+
+# ---------------------------------------------------------------------------
+# Local tools, release packages and working files: never committed
+# ---------------------------------------------------------------------------
+.claude/
+state/
+exports/
+unicc-capstone-package*
+unicc-capstone*.zip
+
+# Team working notes and generated analysis
+TEAM2_REPORT.md
+docs/TEAM2_CONTRIBUTIONS.*
+docs/TEAM2_QUERY_WALKTHROUGH.md
+docs/Member_Contribution_Template.xlsx
+data/judging/
+results/walkthrough/
+results/server_ram_single_query.png
+scripts/explain/

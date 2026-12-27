@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UNICC Cyber AI Gateway</title>
+    <link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+    <div id="app">
+        <!-- Login Screen -->
+        <div id="login-view" class="view active">
+            <div class="glass-panel login-panel">
+                <div class="logo">UNICC Cyber AI</div>
+                <p>Sign in to access the investigation gateway.</p>
+                <form id="login-form">
+                    <div class="input-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" required autocomplete="username">
+                    </div>
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn primary-btn">Authenticate</button>
+                    <div id="login-error" class="error-msg"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Dashboard Screen -->
+        <div id="dashboard-view" class="view">
+            <nav class="navbar glass-nav">
+                <div class="logo">UNICC Cyber AI</div>
+                <div class="nav-links">
+                    <!-- data-roles: which roles see this tab (shown by app.js after login) -->
+                    <button class="nav-tab" data-target="investigate-tab" data-roles="investigator admin" hidden>Investigate</button>
+                    <button class="nav-tab" data-target="poc-tab" data-roles="investigator admin" hidden>PoC Discovery</button>
+                    <button class="nav-tab" data-target="network-tab" data-roles="investigator admin" hidden>Network Sensor</button>
+                    <button class="nav-tab" data-target="audit-tab" data-roles="auditor admin" hidden>Audit Logs</button>
+                    <button class="nav-tab" data-target="admin-tab" data-roles="admin" hidden>System Config</button>
+                </div>
+                <div class="user-controls">
+                    <span id="user-role-badge" class="badge">Role</span>
+                    <button id="logout-btn" class="btn outline-btn small-btn">Logout</button>
+                </div>
+            </nav>
+
+            <div class="main-content">
+                <!-- Investigate Tab -->
+                <div id="investigate-tab" class="tab-content active">
+                    <div class="workflow-container">
+                        <div class="workflow-step glass-panel" id="step-1">
+                            <h2>1. Ingest Report</h2>
+                            <textarea id="report-input" placeholder="Paste intelligence report here, or upload a file below..." rows="6"></textarea>
+                            <div class="file-upload-row">
+                                <button type="button" id="upload-file-btn" class="btn secondary-btn small-btn">Upload file</button>
+                                <input type="file" id="report-file-input" accept=".txt,.pdf,.docx" hidden>
+                                <span id="report-file-name" class="file-name">.txt, .pdf or .docx, up to 200 MB</span>
+                            </div>
+                            <button id="analyze-btn" class="btn primary-btn">Analyze & Extract Entities</button>
+                        </div>
+                        
+                        <div class="workflow-step glass-panel disabled" id="step-2">
+                            <h2>2. Extracted Entities & Threat Matching</h2>
+                            <div class="entities-display" id="entities-display">
+                                <!-- Populated dynamically -->
+                                <p class="placeholder-text">Waiting for extraction...</p>
+                            </div>
+                            <button id="threat-match-btn" class="btn secondary-btn" disabled>Run Threat Matching</button>
+                            <div id="threats-display" class="threats-display mt-3"></div>
+                            <button id="summarize-btn" class="btn primary-btn mt-3" disabled>Synthesize Summary</button>
+                        </div>
+
+                        <div class="workflow-step glass-panel disabled" id="step-3">
+                            <h2>3. Final Synthesis & Decision</h2>
+                            <div id="summary-display" class="summary-display">
+                                <p class="placeholder-text">Waiting for synthesis...</p>
+                            </div>
+                            <div class="decision-box mt-4">
+                                <label>Investigator Decision</label>
+                                <select id="decision-select">
+                                    <option value="" disabled selected>Choose a decision...</option>
+                                    <option value="escalate">Escalate Incident</option>
+                                    <option value="monitor">Monitor Only</option>
+                                    <option value="dismiss">Dismiss (False Positive)</option>
+                                </select>
+                                <textarea id="decision-notes" placeholder="Notes..." maxlength="5000"></textarea>
+                                <button id="submit-decision-btn" class="btn primary-btn">Submit Decision</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                                <!-- PoC Discovery Tab -->
+                <div id="poc-tab" class="tab-content">
+                    <div class="workflow-container">
+                        <div class="glass-panel poc-panel">
+                            <h2>Multi-Source OSINT PoC Discovery (Task 4)</h2>
+                            <p class="placeholder-text poc-intro">
+                                Search for public Proof-of-Concept exploits across GitHub, Mastodon, and Bluesky.
+                                Uses deterministic evidence scoring, anti-deception filters, and cross-source corroboration.
+                            </p>
+                            <form id="poc-search-form">
+                                <div class="poc-search-row">
+                                    <div class="input-group poc-cve-field">
+                                        <label for="poc-cve-input">Target CVE Identifier</label>
+                                        <input type="text" id="poc-cve-input" placeholder="e.g. CVE-2024-3400, CVE-2021-44228" required autocomplete="off">
+                                    </div>
+                                    <div class="input-group poc-tier-field">
+                                        <label for="poc-min-confidence">Min Relevance Tier</label>
+                                        <select id="poc-min-confidence">
+                                            <option value="0.0">All Findings (0.0+)</option>
+                                            <option value="0.35">Related Discussions (0.35+)</option>
+                                            <option value="0.45">Possible PoCs (0.45+)</option>
+                                            <option value="0.70" selected>High Relevance Only (0.70+)</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" id="poc-search-btn" class="btn primary-btn poc-search-submit">Search OSINT PoCs</button>
+                                </div>
+                                <div class="poc-sources-row">
+                                    <span class="poc-sources-label">Sources to Query:</span>
+                                    <label class="poc-source-option">
+                                        <input type="checkbox" id="poc-src-github" checked> GitHub
+                                    </label>
+                                    <label class="poc-source-option">
+                                        <input type="checkbox" id="poc-src-mastodon" checked> Mastodon
+                                    </label>
+                                    <label class="poc-source-option">
+                                        <input type="checkbox" id="poc-src-bluesky" checked> Bluesky
+                                    </label>
+                                    <label class="poc-source-option">
+                                        <input type="checkbox" id="poc-src-x" disabled> X (needs a paid API)
+                                    </label>
+                                </div>
+                            </form>
+
+                            <!-- Source Status Badges -->
+                            <div id="poc-source-statuses"></div>
+
+                            <!-- Summary / Stats Banner -->
+                            <div id="poc-stats-banner"></div>
+
+                            <!-- Results Container -->
+                            <div id="poc-results-container">
+                                <p class="placeholder-text">Enter a CVE identifier above and click "Search OSINT PoCs" to discover public proof-of-concept repositories and discussions.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Network Sensor Tab (Task 5.0): filled in by app.js -->
+                <div id="network-tab" class="tab-content">
+                    <div class="glass-panel">
+                        <h2>Network Sensor</h2>
+                        <p class="section-intro">Checks a file of network connection records for attacks. Three machine-learning models check each other, and every alert says why it was raised, its likely attack type, how urgent it is and what to check first.</p>
+                        <div id="sensor-status" class="sensor-status">
+                            <p class="placeholder-text">Checking the sensor...</p>
+                        </div>
+                        <div class="file-upload-row">
+                            <button type="button" id="scan-file-btn" class="btn primary-btn small-btn">Choose file and scan</button>
+                            <input type="file" id="scan-file-input" accept=".csv,.txt" hidden>
+                            <span id="scan-file-name" class="file-name">.csv or .txt (NSL-KDD, CIC-IDS2017 or CICFlowMeter format), up to 50 MB</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel mt-4">
+                        <h2>Results</h2>
+                        <div id="scan-summary">
+                            <p class="placeholder-text">No file scanned yet.</p>
+                        </div>
+                        <div id="alert-filter-row" class="alert-filter-row" hidden>
+                            <label for="alert-filter">Show</label>
+                            <select id="alert-filter">
+                                <option value="all">All alerts</option>
+                                <option value="known">Known attack patterns</option>
+                                <option value="new">Possible new attacks (anomaly models only)</option>
+                                <option value="High">High priority</option>
+                                <option value="Medium">Medium priority</option>
+                                <option value="Low">Low priority</option>
+                            </select>
+                            <button type="button" id="download-alerts-btn" class="btn secondary-btn small-btn">Download all alerts (CSV)</button>
+                        </div>
+                        <p id="alert-filter-note" class="muted-text filter-note" hidden></p>
+                        <div class="table-container">
+                            <table id="alerts-table" hidden>
+                                <thead>
+                                    <tr>
+                                        <th>Row</th>
+                                        <th title="How much is at stake: High = could give an attacker control of a machine, an account or data; Medium = could make a service unavailable or an unknown kind of attack; Low = information gathering only.">Priority</th>
+                                        <th>Kind and likely type</th>
+                                        <th>Raised by</th>
+                                        <th title="Random Forest score: the share of its decision trees voting 'attack'. Use it to rank alerts; it is not a guaranteed probability.">Score</th>
+                                        <th>Why it was flagged, and what to do</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel mt-4">
+                        <h2>Live Mode</h2>
+                        <p class="section-intro">Replays a recorded file as if its connections were arriving now, and checks what has arrived every second, the way a network sensor works. (A replay of recorded traffic, not a capture of this computer's own network.)</p>
+                        <div class="live-controls">
+                            <label for="live-speed">Speed</label>
+                            <select id="live-speed">
+                                <option value="10">10 connections per second</option>
+                                <option value="100" selected>100 connections per second</option>
+                                <option value="1000">1,000 connections per second</option>
+                            </select>
+                            <button type="button" id="live-start-btn" class="btn primary-btn small-btn">Choose file and start</button>
+                            <input type="file" id="live-file-input" accept=".csv,.txt" hidden>
+                            <button type="button" id="live-stop-btn" class="btn outline-btn small-btn" hidden>Stop</button>
+                        </div>
+                        <p id="live-status" class="muted-text">Not running.</p>
+                        <progress id="live-progress" max="1" value="0" hidden></progress>
+                        <div id="live-stats"></div>
+                        <div id="live-chart-box" class="chart-box" hidden>
+                            <h3 class="chart-title">Alerts per second (last 60 seconds)</h3>
+                            <div id="live-chart" class="spark-chart"></div>
+                        </div>
+                        <ul id="live-feed" class="live-feed"></ul>
+                    </div>
+                </div>
+
+                <!-- Audit Logs Tab -->
+                <div id="audit-tab" class="tab-content">
+                    <div class="glass-panel">
+                        <h2>Audit Logs</h2>
+                        <button id="refresh-audit-btn" class="btn secondary-btn small-btn mb-3">Refresh</button>
+                        <div class="table-container">
+                            <table id="audit-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>User</th>
+                                        <th>Role</th>
+                                        <th>Action</th>
+                                        <th>Backend</th>
+                                        <th>Outcome</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Tab -->
+                <div id="admin-tab" class="tab-content">
+                    <div class="glass-panel">
+                        <h2>System Configuration</h2>
+                        <div class="config-group">
+                            <label>LLM Backend</label>
+                            <select id="llm-backend-select">
+                                <option value="gemini">Google Gemini (Cloud)</option>
+                                <option value="ollama">Ollama (On-Premise)</option>
+                            </select>
+                            <button id="save-config-btn" class="btn primary-btn mt-2">Save Configuration</button>
+                        </div>
+
+                        <!-- Gemini API key and model: saved in the app's database, used at once (no restart) -->
+                        <div class="config-group mt-4" id="gemini-config">
+                            <h3>Google Gemini</h3>
+                            <p id="gemini-status" class="gemini-status"></p>
+                            <form id="gemini-form" autocomplete="off">
+                                <label for="gemini-key-input">API key</label>
+                                <input type="password" id="gemini-key-input" autocomplete="new-password" spellcheck="false"
+                                       placeholder="Paste a new key from aistudio.google.com/apikey">
+                                <label for="gemini-model-input" class="mt-3">Model</label>
+                                <input type="text" id="gemini-model-input" spellcheck="false">
+                                <p class="config-hint">Current model names: ai.google.dev/gemini-api/docs/models. Leave the key box
+                                    empty to change only the model. A new key is checked with Google before it is saved, is never
+                                    shown again (only its last 4 characters), and is used at once - no restart.</p>
+                                <div class="config-buttons">
+                                    <button type="submit" id="gemini-save-btn" class="btn primary-btn small-btn">Check and save</button>
+                                    <button type="button" id="gemini-test-btn" class="btn secondary-btn small-btn">Test connection</button>
+                                    <button type="button" id="gemini-remove-btn" class="btn outline-btn small-btn" hidden>Remove saved key</button>
+                                </div>
+                            </form>
+                            <p id="gemini-check-result" class="gemini-check" role="status" hidden></p>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-panel mt-4">
+                        <h2>User Management (Dataset RBAC)</h2>
+                        <button id="refresh-users-btn" class="btn secondary-btn small-btn mb-3">Refresh Users</button>
+                        <div class="table-container">
+                            <table id="users-table">
+                                <thead>
+                                    <tr>
+                                        <th>Username</th>
+                                        <th>Role</th>
+                                        <th>Allowed Datasets</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="toast-container"></div>
+
+    <script src="app.js?v=12"></script>
+</body>
+</html>
