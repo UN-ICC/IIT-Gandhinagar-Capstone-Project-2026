@@ -111,6 +111,20 @@ def test_groundedness_metrics_edge_cases():
     assert empty_cit_eval["groundedness_score"] == 0.0
     assert empty_cit_eval["verified_citations"] == 0
 
+    prefix_eval = calculate_groundedness_score(
+        citations=[{"document_id": "record-10010"}],
+        provided_evidence_ids=["record-1001"],
+    )
+    assert prefix_eval["groundedness_score"] == 0.0
+    assert prefix_eval["verified_citations"] == 0
+
+    exact_eval = calculate_groundedness_score(
+        citations=[{"document_id": "record-1001"}],
+        provided_evidence_ids=["record-1001"],
+    )
+    assert exact_eval["groundedness_score"] == 1.0
+    assert exact_eval["verified_citations"] == 1
+
 
 def test_prf1_single_character_prevention():
     """Verifies that relaxed matching does not award credit for single-char hallucinations."""
