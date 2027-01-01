@@ -163,16 +163,7 @@ def calculate_groundedness_score(
         if not clean_doc or len(clean_doc) < 3:
             continue
 
-        is_verified = False
-        for pid in clean_provided:
-            if clean_doc == pid:
-                is_verified = True
-                break
-            if len(clean_doc) >= 4 and len(pid) >= 4:
-                if clean_doc in pid or pid in clean_doc:
-                    is_verified = True
-                    break
-        if is_verified:
+        if clean_doc in clean_provided:
             verified += 1
 
     score = round(verified / total, 3) if total > 0 else 0.0
