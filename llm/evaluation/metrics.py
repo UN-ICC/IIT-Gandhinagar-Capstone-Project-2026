@@ -8,7 +8,68 @@ Implements mathematical scoring for:
 """
 
 import re
+from collections import deque
 from typing import Set, Dict, Any, List, Optional
+
+
+def _maximum_relaxed_matches(predicted: Set[str], ground_truth: Set[str]) -> int:
+    """Count a maximum one-to-one matching under the existing relaxed rules."""
+    tokens = {
+        value: {word for word in re.findall(r"\w+", value) if len(word) >= 3}
+        for value in predicted | ground_truth
+    }
+
+    def matches(p: str, g: str) -> bool:
+        if p == g:
+            return True
+        if min(len(p), len(g)) >= 3 and (p in g or g in p):
+            return True
+        return bool(tokens[p] & tokens[g])
+
+    # The graph contains precisely the existing valid pairs. Traversal order is
+    # stable across processes; within each list, try exact matches first.
+    references = sorted(ground_truth)
+    edges = {
+        p: sorted((g for g in references if matches(p, g)), key=lambda g: (p != g, g))
+        for p in sorted(predicted)
+    }
+
+    matched_predictions: Dict[str, str] = {}
+    matched_references: Dict[str, str] = {}
+
+    for start in edges:
+        # Find an augmenting path instead of committing to the first free
+        # reference greedily. A previous prediction may be reassigned to
+        # another valid reference, increasing the total number of matches.
+        queue = deque([start])
+        visited_predictions = {start}
+        predecessor: Dict[str, str] = {}
+        free_reference: Optional[str] = None
+
+        while queue and free_reference is None:
+            p = queue.popleft()
+            for g in edges[p]:
+                if g in predecessor:
+                    continue
+                predecessor[g] = p
+                if g not in matched_references:
+                    free_reference = g
+                    break
+                previous = matched_references[g]
+                if previous not in visited_predictions:
+                    visited_predictions.add(previous)
+                    queue.append(previous)
+
+        # Reverse the alternating path. No recursion is required even for
+        # long chains, and each prediction/reference remains matched once.
+        while free_reference is not None:
+            p = predecessor[free_reference]
+            previous_reference = matched_predictions.get(p)
+            matched_predictions[p] = free_reference
+            matched_references[free_reference] = p
+            free_reference = previous_reference
+
+    return len(matched_references)
 
 
 def calculate_prf1(predicted: Set[str], ground_truth: Set[str], relaxed: bool = True) -> Dict[str, float]:
@@ -16,6 +77,7 @@ def calculate_prf1(predicted: Set[str], ground_truth: Set[str], relaxed: bool = 
     Calculates Precision, Recall, and F1 score between two sets of strings.
     Supports relaxed substring/overlap matching for realistic natural language entities.
     Requires minimum length and token boundary to prevent single-character false matches.
+    Relaxed matching maximizes one-to-one valid pairs independently of set order.
     """
     pred_clean = {p.strip().lower() for p in predicted if p and isinstance(p, str) and p.strip()}
     gt_clean = {g.strip().lower() for g in ground_truth if g and isinstance(g, str) and g.strip()}
@@ -25,36 +87,15 @@ def calculate_prf1(predicted: Set[str], ground_truth: Set[str], relaxed: bool = 
     if not pred_clean or not gt_clean:
         return {"precision": 0.0, "recall": 0.0, "f1": 0.0, "tp": 0, "fp": len(pred_clean), "fn": len(gt_clean)}
 
-    matched_gt = set()
-    matched_pred = set()
-
-    for p in pred_clean:
-        for g in gt_clean:
-            if g in matched_gt:
-                continue
-            match = False
-            if p == g:
-                match = True
-            elif relaxed:
-                min_len = min(len(p), len(g))
-                # Require at least 3 characters for substring matching to avoid single/double char false positives
-                if min_len >= 3 and (p in g or g in p):
-                    match = True
-                else:
-                    # Check token overlap for multi-word entities (e.g. "lazarus" in "lazarus group")
-                    p_words = {w for w in re.findall(r"\w+", p) if len(w) >= 3}
-                    g_words = {w for w in re.findall(r"\w+", g) if len(w) >= 3}
-                    if p_words and g_words and len(p_words & g_words) > 0:
-                        match = True
-
-            if match:
-                matched_gt.add(g)
-                matched_pred.add(p)
-                break
-
-    true_positives = len(matched_pred)
-    false_positives = len(pred_clean - matched_pred)
-    false_negatives = len(gt_clean - matched_gt)
+    if not relaxed:
+        true_positives = len(pred_clean & gt_clean)
+    elif pred_clean <= gt_clean or gt_clean <= pred_clean:
+        # The smaller set already has an exact match for every item.
+        true_positives = min(len(pred_clean), len(gt_clean))
+    else:
+        true_positives = _maximum_relaxed_matches(pred_clean, gt_clean)
+    false_positives = len(pred_clean) - true_positives
+    false_negatives = len(gt_clean) - true_positives
 
     precision = true_positives / (true_positives + false_positives) if (true_positives + false_positives) > 0 else 0.0
     recall = true_positives / (true_positives + false_negatives) if (true_positives + false_negatives) > 0 else 0.0
